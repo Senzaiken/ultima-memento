@@ -44,19 +44,24 @@ namespace Server.Items
 			from.SendGump( new CollectionLogGump( from, this, CollectionLogCatalog.Categories[0].ID ) );
 		}
 
-		public void BeginScanTarget( Mobile from )
+		public void BeginScanTarget( Mobile from, int categoryID = 1, CollectionLogGump.ItemFilter filter = CollectionLogGump.ItemFilter.All )
 		{
 			from.SendMessage( "Select an item to add to your Collection Log." );
-			from.Target = new ScanTarget( this );
+			from.Target = new ScanTarget( this, categoryID, filter );
 		}
 
 		private class ScanTarget : Target
 		{
 			private readonly CollectionLog m_Log;
 
-			public ScanTarget( CollectionLog log ) : base( 8, false, TargetFlags.None )
+			private readonly int m_CategoryID;
+			private readonly CollectionLogGump.ItemFilter m_Filter;
+
+			public ScanTarget( CollectionLog log, int categoryID, CollectionLogGump.ItemFilter filter ) : base( 8, false, TargetFlags.None )
 			{
 				m_Log = log;
+				m_CategoryID = categoryID;
+				m_Filter = filter;
 			}
 
 			protected override void OnTarget( Mobile from, object targeted )
@@ -109,7 +114,7 @@ namespace Server.Items
 					return;
 
 				from.CloseGump( typeof( CollectionLogGump ) );
-				from.SendGump( new CollectionLogGump( from, m_Log, CollectionLogCatalog.Categories[0].ID ) );
+				from.SendGump( new CollectionLogGump( from, m_Log, m_CategoryID, m_Filter ) );
 			}
 		}
 
