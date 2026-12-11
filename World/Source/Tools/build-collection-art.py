@@ -44,42 +44,15 @@ def gray_frame(raw, dimensions):
             remaining -= count
 
 
-def gray_static(raw, unused):
-    width, height = PAIR.unpack_from(raw, 4)
-    pixels = {}
-    start = 8 + 2 * height
-    for offset in set(struct.unpack_from(f"<{height}H", raw, 8)):
-        pos = start + 2 * offset
-        x = 0
-        while True:
-            skip, count = PAIR.unpack_from(raw, pos)
-            pos += 4
-            if not (skip or count):
-                break
-            x += skip + count
-            if x > width:
-                raise ValueError("Invalid static run")
-            for _ in range(count):
-                color = WORD.unpack_from(raw, pos)[0]
-                red, green, blue = color >> 10 & 31, color >> 5 & 31, color & 31
-                pixels[pos] = 2126 * red + 7152 * green + 722 * blue
-                pos += 2
-
-    # Keep small, low-contrast sprites legible after the single black overlay.
-    levels = sorted(pixels.values())
-    low, high = levels[len(levels) // 50], levels[-1 - len(levels) // 50]
-    for pos, value in pixels.items():
-        t = max(0, min(1, (value - low) / (high - low))) if high > low else 0.65
-        WORD.pack_into(raw, pos, round(12 + 19 * t ** 0.75) * 0x421)
-
-
-def build_pair(source, output, idx_name, data_name, slots, convert):
+def build_frames(source, output, frame_src, frame_dst):
+    idx_name, data_name = "Gumpidx.mul", "Gumpart.mul"
     index = bytearray((source / idx_name).read_bytes())
     shutil.copyfile(source / data_name, output / data_name)
     with (source / data_name).open("rb") as original, (output / data_name).open("ab") as patched:
-        for src, dst in slots:
+        for part in range(9):
+            src, dst = frame_src + part, frame_dst + part
             raw, extra = read_entry(index, original, src)
-            convert(raw, extra)
+            gray_frame(raw, extra)
             offset, size, _ = ENTRY.unpack_from(index, dst * ENTRY.size)
             if offset >= 0 and size > 0:
                 old, old_extra = read_entry(index, original, dst)
@@ -103,10 +76,6 @@ def main():
     artwork = ET.parse(manifest).getroot()
     frame = artwork.find("frame")
     frame_src, frame_dst = (int(frame.attrib[key], 16) for key in ("original", "missing"))
-    statics = [(int(row.attrib["original"], 16), int(row.attrib["missing"], 16)) for row in artwork.findall("static")]
-    for column in zip(*statics):
-        if len(set(column)) != len(column):
-            parser.error("Duplicate static ID in collection artwork manifest")
     art_index = (source / "artidx.mul").read_bytes()
     with (source / "art.mul").open("rb") as art:
         for plant in range(0x9930, 0x993C):
@@ -114,10 +83,9 @@ def main():
     with TemporaryDirectory(dir=output.parent) as tmp:
         stage = Path(tmp) / "files"
         stage.mkdir()
-        build_pair(source, stage, "Gumpidx.mul", "Gumpart.mul",
-                   [(frame_src + i, frame_dst + i) for i in range(9)], gray_frame)
-        build_pair(source, stage, "artidx.mul", "art.mul",
-                   [(0x4000 + src, 0x4000 + dst) for src, dst in statics], gray_static)
+        build_frames(source, stage, frame_src, frame_dst)
+        for filename in ("art.mul", "artidx.mul"):
+            shutil.copyfile(source / filename, stage / filename)
         stage.rename(output)
 
 

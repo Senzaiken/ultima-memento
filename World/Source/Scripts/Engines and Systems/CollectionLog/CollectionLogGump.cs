@@ -160,11 +160,7 @@ namespace Server.Gumps
 			{
 				int x = offsetX + tile.PixelX;
 				int y = offsetY + tile.PixelY;
-				int missingArt;
-				if ( !found && CollectionLogArtwork.TryGetMissingArt( tile.ItemID, out missingArt ) )
-					AddItem( x, y, missingArt );
-				else
-					AddItem( x, y, tile.ItemID, found ? entry.Hue : MissingItemHue );
+				AddItem( x, y, tile.ItemID, found ? entry.Hue : MissingItemHue );
 				AddTooltip( tooltip );
 			}
 		}

@@ -14,6 +14,6 @@ Retire an item by removing its entry. Saved dates remain in the account tag, and
 
 ## Missing artwork
 
-New entries use the standard missing hue, silver frame and black overlay automatically. To give a sprite a custom grayscale preview, add its original static ID and an unused destination static ID to `World/Data/System/CFG/CollectionLogArtwork.xml`. Published destination IDs are permanent. The shard and the client-art builder both read this file.
+Missing entries draw their original item graphics with ice-white hue `0x0481`, the silver frame and one black overlay. The frame IDs are shared by the shard and the client-art builder through `World/Data/System/CFG/CollectionLogArtwork.xml`.
 
 Run `python World/Source/Tools/build-collection-art.py "<plant-enabled Client Data Files>" "<new output directory>"` for an artwork change. Ship the generated MUL files with the shard's matching artwork manifest. Adding a normal entry, alternate facing or category using existing client art requires only a shard script update.
