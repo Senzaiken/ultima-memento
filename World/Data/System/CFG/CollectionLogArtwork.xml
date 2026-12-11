@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared by the shard and build-collection-art.py. Published destination IDs are permanent. -->
+<collectionArtwork>
+  <frame original="0x0A3C" missing="0xF100" />
+  <static original="0x0897" missing="0x9940" />
+  <static original="0x0C1B" missing="0x9941" />
+  <static original="0x1005" missing="0x9942" />
+  <static original="0x1006" missing="0x9943" />
+  <static original="0x1007" missing="0x9944" />
+  <static original="0x1582" missing="0x9945" />
+  <static original="0x1584" missing="0x9946" />
+  <static original="0x18D9" missing="0x9947" />
+  <static original="0x2828" missing="0x9948" />
+  <static original="0x5377" missing="0x9949" />
+  <static original="0x5379" missing="0x994A" />
+  <static original="0x537B" missing="0x994B" />
+  <static original="0x537D" missing="0x994C" />
+  <static original="0x537F" missing="0x994D" />
+  <static original="0x5381" missing="0x994E" />
+  <static original="0x5383" missing="0x994F" />
+  <static original="0x5385" missing="0x9950" />
+  <static original="0x5387" missing="0x9951" />
+  <static original="0x5389" missing="0x9952" />
+  <static original="0x538B" missing="0x9953" />
+  <static original="0x538D" missing="0x9954" />
+  <static original="0x538F" missing="0x9955" />
+  <static original="0x0913" missing="0x9956" />
+  <static original="0x320D" missing="0x9957" />
+  <static original="0x346E" missing="0x9958" />
+  <static original="0x0F79" missing="0x9959" />
+  <static original="0x0F7C" missing="0x995A" />
+  <static original="0x0F7F" missing="0x995B" />
+  <static original="0x4077" missing="0x995C" />
+  <static original="0x0F82" missing="0x995D" />
+  <static original="0x0F87" missing="0x995E" />
+  <static original="0x18E1" missing="0x995F" />
+  <static original="0x18E3" missing="0x9960" />
+  <static original="0x18E9" missing="0x9961" />
+  <static original="0x18EB" missing="0x9962" />
+  <static original="0x18DF" missing="0x9963" />
+  <static original="0x18DD" missing="0x9964" />
+  <static original="0x18E5" missing="0x9965" />
+  <static original="0x0F89" missing="0x9966" />
+  <static original="0x0F8B" missing="0x9967" />
+  <static original="0x0F91" missing="0x9968" />
+  <static original="0x1A9F" missing="0x9969" />
+  <static original="0x246C" missing="0x996A" />
+</collectionArtwork>
