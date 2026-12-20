@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlantis · Memento</title>
+<style>
+:root { color-scheme:dark; font:14px system-ui,sans-serif; color:#ebf6f2; background:#071a22 }
+* { box-sizing:border-box }
+body { margin:0; overflow:hidden; user-select:none }
+canvas { display:block; width:100vw; height:100dvh; touch-action:none; cursor:grab;
+  background:radial-gradient(ellipse at center,#163f49 0%,#0b2933 53%,#06171f 100%) }
+canvas.drag { cursor:grabbing }
+canvas:focus-visible { outline:1px solid #79cfc6; outline-offset:-2px }
+h1, #readout, nav, #layers, #notes { position:fixed; margin:0; background:rgba(5,24,32,.94); border:1px solid #89c6bd42;
+  box-shadow:0 4px 20px #03101640; border-radius:12px }
+h1, #readout { display:flex; align-items:center; left:20px; pointer-events:none }
+h1 { gap:12px; top:20px; padding:7px 16px 7px 9px; color:#eed4a2;
+  font:normal 18px Georgia,serif; letter-spacing:.19em; text-transform:uppercase }
+h1 svg { width:39px; height:39px }
+#layers { top:85px; left:20px; padding:4px; font-size:13px }
+#layers label { display:flex; align-items:center; gap:10px; min-height:38px; padding:0 12px;
+  border-radius:8px; cursor:pointer; touch-action:manipulation }
+#layers label:hover, #layers label:focus-within { background:#22505a }
+#layers input { margin:0; width:17px; height:17px; accent-color:#8de0d4; cursor:pointer }
+#layers input:not(:checked)+span { color:#acc3c6 }
+@media (pointer:coarse) { #layers label { min-height:44px } }
+nav { right:20px; bottom:20px; display:grid; overflow:hidden }
+button { border:none; color:inherit; background:none; width:48px; height:48px; display:grid; place-items:center;
+  cursor:pointer; touch-action:manipulation }
+button+button { border-top:1px solid #89c6bd38 }
+button[aria-pressed=true] { background:#215255; color:#93f0e4 }
+button:disabled { opacity:.4; cursor:default }
+button:focus-visible { outline:2px solid #eed4a2; outline-offset:-3px }
+@media (hover:hover) { button:enabled:hover { background:#22505a; color:#ffe2aa } }
+button svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.65;
+  stroke-linecap:round; stroke-linejoin:round; pointer-events:none }
+#readout { bottom:20px; max-width:calc(100vw - 100px); flex-wrap:wrap; gap:4px 12px; padding:9px 13px;
+  font-size:13px; letter-spacing:.015em; border-radius:9px }
+#coords { font:12px ui-monospace,monospace; color:#9dd9d4; white-space:nowrap }
+#coords:empty { display:none }
+@media(max-width:650px), (max-height:500px) {
+  h1, #readout { left:10px }
+  h1 { top:10px; font-size:14px; gap:8px; padding:4px 10px 4px 5px }
+  h1 svg { width:32px; height:32px }
+  #layers { top:60px; left:10px; font-size:12px }
+  #layers label { gap:7px; padding:0 8px }
+  nav { bottom:10px; right:10px }
+  #readout { bottom:10px; font-size:12px; padding:7px 10px; max-width:calc(100vw - 80px) }
+}
+[hidden] { display:none !important }
+#sidebar { position:fixed; top:20px; left:20px; max-height:calc(100dvh - 100px);
+  display:flex; flex-direction:column; align-items:stretch; gap:9px; max-width:calc(100vw - 92px) }
+#sidebar h1, #layers, #notes { position:static; flex:none }
+#sidebar h1 { align-self:flex-start }
+#notes { font-size:13px; overflow:auto; flex:0 1 auto; overscroll-behavior:contain }
+#sidebar.open #notes { width:min(286px,100%) }
+#sidebar.open { width:286px }
+#sidebar.open h1, #sidebar.open:has(#library[hidden]) #layers { display:none }
+#notes button { display:flex; border:0; height:auto; min-height:36px; width:auto; font:inherit;
+  justify-content:center; gap:8px; border-radius:7px; padding:7px 11px; color:#def2ee }
+#notes button:hover { background:#234854 }
+#notes #toggleNotes { width:100%; min-height:44px; justify-content:start; padding:9px 15px; color:#eed4a2 }
+#toggleNotes svg { width:17px; height:17px }
+#noteCount { margin-left:auto; color:#9dd9d4; font-variant-numeric:tabular-nums }
+#library, #editor, #picking { border-top:1px solid #89c6bd38; padding:12px }
+.actions { display:flex; gap:7px; align-items:center }
+#notes .actions button { background:#193943; flex:1 }
+#notes .actions button:hover { background:#27505b }
+#notes button.primary { background:#8de0d4; color:#062831; font-weight:600 }
+#notes button.primary:hover { background:#b5eee7 }
+#notes #removeNote { color:#ffb7a1; background:none; padding-inline:5px }
+#library label { display:flex; gap:6px; align-items:center; cursor:pointer; margin:10px 2px; color:#c1dcd7 }
+#library input { margin:0; accent-color:#8de0d4 }
+#notes #addComplete, #notes #linkFile { width:100%; margin-top:7px; border:1px solid #89c6bd42; color:#9dd9d4 }
+#notes #resolution { color:#9dd9d4; font-size:12px }
+#notes #storageHint.warn { color:#ffbd95 }
+#noteList { margin:6px 0 12px; max-height:34dvh; overflow:auto; color:#b4cdc9; line-height:1.5 }
+#noteList button { width:100%; display:block; text-align:left; overflow-wrap:anywhere; padding:9px 5px;
+  border-top:1px solid #89c6bd25; border-radius:0 }
+#noteList button span { display:block; color:#eed4a2; font-size:12px; margin-bottom:4px }
+#noteList button.done { opacity:.68 }
+#notes p { line-height:1.45; margin:0 0 10px; overflow-wrap:anywhere }
+#notes #target { color:#eed4a2; white-space:pre-line }
+#editor textarea { width:100%; margin:6px 0 10px; padding:9px; resize:vertical; min-height:70px;
+  color:#ebf6f2; font:14px/1.45 system-ui,sans-serif; background:#071a22; border:1px solid #588580;
+  border-radius:6px; user-select:text }
+#editor label { display:flex; gap:6px; align-items:center; margin-bottom:10px }
+#editor input { accent-color:#8de0d4 }
+#status:not(:empty), #notes #storageHint { padding:0 14px 12px; font-size:12px; color:#eed4a2; line-height:1.45 }
+#notes #storageHint { color:#acc3c6; padding:9px 1px 0; margin:0 }
+#map.selecting { cursor:crosshair }
+@media(max-width:650px), (max-height:500px) {
+  #sidebar { top:10px; left:10px; gap:6px; max-height:calc(100dvh - 76px) }
+  #sidebar.open { top:auto; bottom:10px; max-height:55dvh }
+  #sidebar.open #layers { display:none }
+  #sidebar.open ~ #readout { display:none }
+  #notes #toggleNotes { padding:7px 11px; min-height:38px }
+  #noteList { max-height:19dvh }
+  #editor textarea { font-size:16px }
+}
+</style>
+</head>
+<body>
+<canvas id="map" tabindex="0" aria-label="Atlantis lower city. Drag or use arrow keys to pan. Scroll, pinch or use plus and minus to zoom. Home fits the city. W toggles cutaway walls."></canvas>
+<aside id="sidebar">
+<h1>
+  <svg viewBox="0 0 44 44" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1">
+      <circle cx="21" cy="23" r="16" stroke-opacity=".65"/>
+      <path d="M21 4v6m0 26v6M2 23h6m26 0h6M8 10l5 5m16 16 5 5"/>
+      <path d="M9 35l9-15 13-7-7 13Z"/>
+      <path fill="currentColor" d="M9 35l12-12 10-10-13 7Z"/>
+    </g>
+    <text x="34" y="10" font-family="Georgia,serif" font-size="10" fill="currentColor">N</text>
+  </svg>
+  Atlantis
+</h1>
+<fieldset id="layers" aria-label="Map layers">
+  <label><input type="checkbox" id="decorations" checked><span>Our decorations</span></label>
+  <label title="Existing floors, walls and objects from the original map"><input type="checkbox" id="original" checked><span>Original statics</span></label>
+  <label title="Hide our decorations inside completed areas"><input type="checkbox" id="hideComplete"><span>Hide completed</span></label>
+</fieldset>
+<section id="notes" aria-label="Map annotations">
+  <button id="toggleNotes" aria-expanded="false" aria-controls="library">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+    Notes <span id="noteCount">0</span>
+  </button>
+  <div id="library" hidden>
+    <div class="actions">
+      <button id="addItem">+ Item</button><button id="addArea">+ Area</button>
+    </div>
+    <button id="addComplete">✓ Mark area complete</button>
+    <div class="actions">
+      <label><input type="checkbox" id="showPins" checked>Show pins</label>
+      <label><input type="checkbox" id="showResolved">Show resolved</label>
+    </div>
+    <button id="linkFile">Link notes file</button>
+    <p id="storageHint" role="status">Choose Atlantis-notes.json beside this map to sync edits.</p>
+    <div id="noteList"></div>
+    <div class="actions">
+      <button id="exportNotes">Export JSON</button>
+      <button id="importNotes">Import</button>
+      <input type="file" id="noteFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <div id="picking" hidden>
+    <p id="instructions" role="status"></p>
+    <div class="actions"><button id="stopPicking">Cancel</button></div>
+  </div>
+  <form id="editor" hidden>
+    <p id="target"></p>
+    <p id="resolution" hidden></p>
+    <textarea id="noteText" aria-label="Note" placeholder="What needs work here?" rows="4" maxlength="4000"></textarea>
+    <label id="completeLabel"><input type="checkbox" id="complete">Area complete</label>
+    <label><input type="checkbox" id="resolved">Resolved</label>
+    <div class="actions">
+      <button id="removeNote" type="button">Delete</button>
+      <button id="cancelNote" type="button">Cancel</button>
+      <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+  <div id="status" role="status"></div>
+</section>
+</aside>
+<nav aria-label="Map controls">
+  <button id="walls" aria-pressed="false" title="Cut away walls (W)" aria-label="Cut away walls">
+    <svg viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+  </button>
+  <button id="fit" title="Show all of Atlantis (Home)" aria-label="Show all of Atlantis">
+    <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="2"/></svg>
+  </button>
+  <button id="plus" title="Zoom in (+)" aria-label="Zoom in">
+    <svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>
+  </button>
+  <button id="minus" title="Zoom out (−)" aria-label="Zoom out">
+    <svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg>
+  </button>
+</nav>
+<div id="readout"><span id="place">Loading Atlantis…</span><span id="coords"></span></div>
+<script id="scene" type="application/json">/*SCENE*/</script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const {bounds, rooms, sprites, draws, atlas, flags, art, floor, region} = JSON.parse(el('scene').textContent);
+const spriteMask = ~(flags.original | flags.decorations | flags.wall);
+const [left, topEdge, width, height] = bounds;
+const map = el('map'), ctx = map.getContext('2d'), sheet = new Image();
+const tile = 512, cols = Math.ceil(width / tile), rows = Math.ceil(height / tile);
+const buckets = Array.from({length:cols * rows}, () => []);
+const cache = new Map(), pointers = new Map(), decorations = [];
+const overview = document.createElement('canvas');
+const limit = 4;
+let vw, vh, ratio, minimum, scale, cx, cy, frame, hover, ready = false, cut = false;
+let hiddenLayers = 0, overviewDirty = true;
+
+// Keep draw order within each tile, including every sprite crossing its edges.
+function indexDraws() {
+  const data = new DataView(Uint8Array.from(atob(draws), c => c.charCodeAt(0)).buffer);
+  for (let p = 0; p < data.byteLength; p += 7) {
+    const x = data.getUint16(p,true), y = data.getUint16(p+2,true), id = data.getUint16(p+4,true);
+    const [u,v,w,h] = sprites[id & spriteMask];
+    const item = {x,y,u,v,w,h,id,z:data.getInt8(p+6)};
+    if (id & flags.decorations) {
+      [item.tx,item.ty] = worldTile(x+Math.floor(w/2),y+h-22,item.z);
+      decorations.push(item);
+    }
+    for (let j = Math.floor(y/tile); j*tile < y+h; j++)
+      for (let i = Math.floor(x/tile); i*tile < x+w; i++)
+        buckets[j*cols+i].push(item);
+  }
+}
+function paintTile(context,i,j) {
+  context.clearRect(0,0,tile,tile);
+  for (const a of buckets[j*cols+i]) {
+    if ((a.id & hiddenLayers) || a.hidden) continue;
+    context.globalAlpha = cut && (a.id & flags.wall) ? .14 : 1;
+    context.drawImage(sheet,a.u,a.v,a.w,a.h,a.x-i*tile,a.y-j*tile,a.w,a.h);
+  }
+  context.globalAlpha = 1;
+}
+// Only the quarter-size overview and nearby full-resolution tiles stay in memory.
+function rebuildOverview() {
+  overview.width = cols*tile/4;
+  overview.height = rows*tile/4;
+  const small = overview.getContext('2d'), scratch = document.createElement('canvas');
+  small.imageSmoothingQuality = 'high';
+  scratch.width = scratch.height = tile;
+  const temp = scratch.getContext('2d');
+  for (let j=0; j<rows; j++) for (let i=0; i<cols; i++) {
+    if (!buckets[j*cols+i].length) continue;
+    paintTile(temp,i,j);
+    small.drawImage(scratch,i*tile/4,j*tile/4,tile/4,tile/4);
+  }
+  overviewDirty = false;
+}
+function getTile(i,j) {
+  const key = j*cols+i;
+  let block = cache.get(key);
+  if (block) cache.delete(key);
+  else {
+    if (cache.size >= 80) {
+      const oldest = cache.keys().next().value;
+      block = cache.get(oldest);
+      cache.delete(oldest);
+    } else {
+      block = document.createElement('canvas');
+      block.width = block.height = tile;
+    }
+    paintTile(block.getContext('2d'),i,j);
+  }
+  cache.set(key,block);
+  return block;
+}
+function label() {
+  if (!hover && scale===minimum) {
+    el('place').textContent = cut && !el('walls').disabled ? 'Wall cutaway' :
+      window.matchMedia('(pointer:coarse)').matches ? 'Drag to pan · Pinch to zoom' : 'Drag to pan · Scroll to zoom';
+    el('coords').textContent = '';
+    return;
+  }
+  const [mx,my] = hover || [vw/2,vh/2];
+  const a = (cx + (mx-vw/2)/scale + left)/44;
+  const b = (cy + (my-vh/2)/scale + topEdge - 22)/44;
+  const x = Math.round(b+a), y = Math.round(b-a);
+  const room = rooms.find(([x0,y0,x1,y1]) => x>=x0 && x<=x1 && y>=y0 && y<=y1);
+  const inside = x>=4125 && x<=4543 && y>=2424 && y<=2760;
+  el('place').textContent = room ? room[4] : cut && !el('walls').disabled ? 'Wall cutaway' : 'Lower city';
+  el('coords').textContent = inside ? x+' · '+y : '';
+}
+function draw() {
+  frame = 0;
+  if (!ready) return;
+  const zoom = scale*ratio;
+  const ox = map.width/2 - cx*zoom, oy = map.height/2 - cy*zoom;
+  ctx.clearRect(0,0,map.width,map.height);
+  ctx.imageSmoothingEnabled = zoom < 1;
+  if (zoom <= .36) {
+    if (overviewDirty) rebuildOverview();
+    ctx.drawImage(overview,ox,oy,overview.width*4*zoom,overview.height*4*zoom);
+  } else {
+    const step = tile*zoom;
+    for (let j=Math.max(0,Math.floor(-oy/step)); j<rows && oy+j*step<map.height; j++) {
+      for (let i=Math.max(0,Math.floor(-ox/step)); i<cols && ox+i*step<map.width; i++) {
+        if (!buckets[j*cols+i].length) continue;
+        const x = Math.round(ox+i*step), y = Math.round(oy+j*step);
+        ctx.drawImage(getTile(i,j),x,y,Math.round(ox+(i+1)*step)-x,Math.round(oy+(j+1)*step)-y);
+      }
+    }
+  }
+  el('minus').disabled = scale <= minimum;
+  el('plus').disabled = scale >= limit;
+  drawNotes();
+  label();
+}
+function update() {
+  cx = Math.min(width,Math.max(0,cx));
+  cy = Math.min(height,Math.max(0,cy));
+  if (!frame) frame = requestAnimationFrame(draw);
+}
+function fit() {
+  scale = minimum;
+  cx = width/2;
+  cy = height/2;
+  hover = null;
+  update();
+}
+function resize() {
+  const fitted = !scale || scale === minimum;
+  vw = map.clientWidth;
+  vh = map.clientHeight;
+  ratio = Math.min(window.devicePixelRatio || 1,2);
+  map.width = Math.round(vw*ratio);
+  map.height = Math.round(vh*ratio);
+  minimum = Math.max(.001,Math.min((vw-24)/width,(vh-24)/height,1));
+  if (fitted || scale <= minimum) fit();
+  else update();
+}
+function zoomBy(factor,x=vw/2,y=vh/2) {
+  const next = Math.max(minimum,Math.min(limit,scale*factor));
+  if (next === minimum) return fit();
+  cx += (x-vw/2)*(1/scale-1/next);
+  cy += (y-vh/2)*(1/scale-1/next);
+  scale = next;
+  update();
+}
+function gesture() {
+  const [a,b] = pointers.values();
+  if (!b) return [a[0],a[1],1];
+  return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))];
+}
+map.onpointerdown = e => {
+  if (e.button !== 0 || pointers.size>=2) return;
+  if (noteDown(e)) return;
+  map.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  map.classList.add('drag');
+};
+map.onpointermove = e => {
+  hover = e.pointerType==='mouse' ? [e.clientX,e.clientY] : null;
+  if (noteMove(e)) return;
+  if (!pointers.has(e.pointerId)) {
+    if (ready) label();
+    return;
+  }
+  const [px,py,dist] = gesture();
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  const [x,y,next] = gesture();
+  cx += (px-x)/scale;
+  cy += (py-y)/scale;
+  if (next !== dist) zoomBy(next/dist,x,y);
+  else update();
+};
+map.onpointercancel = map.onpointerup = map.onlostpointercapture = e => {
+  noteUp(e);
+  pointers.delete(e.pointerId);
+  if (!pointers.size) map.classList.remove('drag');
+};
+map.onpointerleave = () => {
+  hover = null;
+  if (picking && !press) { selection = null; update(); }
+  if (ready) label();
+};
+map.addEventListener('wheel',e => {
+  e.preventDefault();
+  const unit = e.deltaMode===1 ? 16 : e.deltaMode===2 ? vh : 1;
+  zoomBy(Math.exp(-e.deltaY*unit*(e.ctrlKey ? .009 : .002)),e.clientX,e.clientY);
+},{passive:false});
+map.ondblclick = e => { if (!picking && !draft) zoomBy(2,e.clientX,e.clientY); };
+el('fit').onclick = fit;
+el('plus').onclick = () => zoomBy(1.6);
+el('minus').onclick = () => zoomBy(1/1.6);
+function refreshLayers() {
+  hiddenLayers = (el('original').checked ? 0 : flags.original) |
+                 (el('decorations').checked ? 0 : flags.decorations);
+  el('walls').disabled = !el('original').checked;
+  cache.clear();
+  overviewDirty = true;
+  update();
+}
+el('original').onchange = el('decorations').onchange = refreshLayers;
+el('walls').onclick = () => {
+  cut = !cut;
+  el('walls').setAttribute('aria-pressed',String(cut));
+  refreshLayers();
+};
+window.onkeydown = e => {
+  if (e.key==='Escape' && el('sidebar').classList.contains('open')) {
+    closeNotes();
+    return;
+  }
+  if (e.target===el('noteText')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  hover = null;
+  switch (e.key) {
+    case 'ArrowLeft': cx-=90/scale; break;
+    case 'ArrowRight': cx+=90/scale; break;
+    case 'ArrowUp': cy-=90/scale; break;
+    case 'ArrowDown': cy+=90/scale; break;
+    case '+': case '=': zoomBy(1.6); break;
+    case '-': zoomBy(1/1.6); break;
+    case 'Home': case '0': fit(); break;
+    case 'w': case 'W': if (!e.repeat && !el('walls').disabled) el('walls').click(); break;
+    default: return;
+  }
+  e.preventDefault();
+  update();
+};
+window.onresize = resize;
+/*NOTES*/
+resize();
+sheet.onload = () => {
+  indexDraws();
+  ready = true;
+  applyCompleted();
+};
+sheet.onerror = () => { el('place').textContent = 'Could not load the map artwork'; };
+sheet.src = 'data:image/png;base64,' + atlas;
+</script>
+</body>
+</html>

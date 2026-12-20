@@ -1,0 +1,430 @@
+{
+  "format": "memento.atlantis.notes.v1",
+  "notes": [
+    {
+      "target": {
+        "kind": "area",
+        "x": 4410,
+        "y": 2641,
+        "x2": 4423,
+        "y2": 2650
+      },
+      "text": "carpet looks bad. can we use cave tiles to cut out to make it look like it's broken, like are used in other areas of the map",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6bn4s-nnxvnlt0am",
+      "resolution": "Exposed the stone by cutting irregular cave-tile edges along the flooded end and the seating aisle."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4363,
+        "y": 2593,
+        "x2": 4395,
+        "y2": 2623
+      },
+      "text": "having 2 of the same shaped object here is wrong..we should move the sphere one to the cnter, and get rid of the fountain thing. and then restructure/reorganize this entire room",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6cmko-whctg9ikrz",
+      "resolution": "Moved the sphere to 4378,2610. Removed the fountain, opened the plaza and rearranged the council, garden and audience seating around a single central landmark."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4346,
+        "y": 2545,
+        "x2": 4346,
+        "y2": 2548
+      },
+      "text": "this doesn't make sense",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6e1r9-i8pbcdp3e5k",
+      "resolution": "Removed the freestanding rail and post from the granary aisle."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4344,
+        "y": 2536,
+        "x2": 4347,
+        "y2": 2542
+      },
+      "text": "these items are just sitting in the middle of the room, and also the book case is rotated wrong..?",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6ep9k-qgezfh68xpc",
+      "resolution": "Moved the loom to the west wall, paired the spinning wheel with a stool and fitted a west-facing shelf. Cleared the workshop entrance."
+    },
+    {
+      "target": {
+        "kind": "item",
+        "layer": "decorations",
+        "x": 4353,
+        "y": 2533,
+        "z": -127,
+        "art": 10251,
+        "hue": 2826,
+        "name": "chest"
+      },
+      "text": "rotated wrong",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6eu28-3779o9i02av",
+      "resolution": "Rotated the tall chest to 0x280C and moved it against the west wall at 4352,2533."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4353,
+        "y": 2529,
+        "x2": 4355,
+        "y2": 2531
+      },
+      "text": "these 2 chests here don't make sense.",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6f02f-mtvrei8xl2",
+      "resolution": "Removed both loose chests and framed the vestment table with candelabra."
+    },
+    {
+      "target": {
+        "kind": "item",
+        "layer": "decorations",
+        "x": 4360,
+        "y": 2529,
+        "z": -127,
+        "art": 5646,
+        "hue": 2767,
+        "name": "curtain"
+      },
+      "text": "this should be against the wall, it's in the midddle of the room",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6fbpv-ybwugrpskh",
+      "resolution": "Moved the curtain onto the continuous west wall at 4352,2532."
+    },
+    {
+      "target": {
+        "kind": "item",
+        "layer": "decorations",
+        "x": 4364,
+        "y": 2529,
+        "z": -127,
+        "art": 9039,
+        "hue": 2722,
+        "name": "tapestry"
+      },
+      "text": "this should be against a wall, not in the middle of the room",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6fisi-zqae3jzbnd",
+      "resolution": "Moved the hanging onto the west wall at 4352,2529 as a two-part tapestry."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4368,
+        "y": 2528,
+        "x2": 4375,
+        "y2": 2535
+      },
+      "text": "this area feels too empty? maybe it's just storage shelves in the corner, or crates.",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6g1vj-iqrujsycfq",
+      "resolution": "Added three provision shelves, crates and barrels against the kitchen corner, keeping the south approach open."
+    },
+    {
+      "target": {
+        "kind": "item",
+        "layer": "decorations",
+        "x": 4406,
+        "y": 2536,
+        "z": -127,
+        "art": 342,
+        "hue": 2748,
+        "name": "window"
+      },
+      "text": "this doesn't make sens here",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6ge9e-zy8juiepxzf",
+      "resolution": "Removed the loose window at 4406,2536."
+    },
+    {
+      "target": {
+        "kind": "item",
+        "layer": "decorations",
+        "x": 4418,
+        "y": 2536,
+        "z": -127,
+        "art": 342,
+        "hue": 2748,
+        "name": "window"
+      },
+      "text": "this doesn't make sense",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6gj22-elp9ua306tt",
+      "resolution": "Removed the loose window at 4418,2536."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4427,
+        "y": 2536,
+        "x2": 4463,
+        "y2": 2552
+      },
+      "text": "too many of the same dragon skull and serepent statues here..and it feels a bit busy/messy.",
+      "resolved": true,
+      "updated": 1797791629327,
+      "id": "mxw6h142-jenhbrmh8le",
+      "resolution": "Kept one leviathan display. Removed duplicate skulls, both serpents and excess wall trophies, and opened up the colonnade."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4312,
+        "y": 2520,
+        "x2": 4322,
+        "y2": 2533
+      },
+      "text": "too empty",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797793472432,
+      "id": "mxw717wm-12kzpyphiowd",
+      "resolution": "Furnished the west end of the archive with a chart desk, instruments, globe and bookcases. Loose pages lead from a broken shelf to the shallows."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4312,
+        "y": 2536,
+        "x2": 4319,
+        "y2": 2559
+      },
+      "text": "too empty",
+      "resolved": false,
+      "complete": true,
+      "updated": 1797792714177,
+      "id": "mxw71en7-sbp4iz2tkhq"
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4320,
+        "y": 2552,
+        "x2": 4342,
+        "y2": 2574
+      },
+      "text": "let's look at restyling/reworking this..ensure that statues etc face the correct direction..relative to eachother..and the flow/feng shui of the room.",
+      "resolved": false,
+      "complete": true,
+      "updated": 1797792709795,
+      "id": "mxw72ufj-w1g4omft10a"
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4312,
+        "y": 2521,
+        "x2": 4349,
+        "y2": 2532
+      },
+      "text": "let's make sure the tables are aligned, the carpets are similar styled and the chairs are matched. unless there is a reason it's different.",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797797515340,
+      "id": "mxw7dw99-y7aj34byz3d",
+      "resolution": "Aligned the four reading bays on the same row with equal spacing, marble tables, matching olive chairs and bordered blue rugs."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4424,
+        "y": 2536,
+        "x2": 4469,
+        "y2": 2543
+      },
+      "text": "this feels maybe too plain now, the rugs have no ends.",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797797515340,
+      "id": "mxw7efcc-mal168swy8g",
+      "resolution": "Finished both runners with woven edges and ends. Paired lights mark the south openings. The single leviathan display now faces a ship model and charts farther down the hall."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4429,
+        "y": 2655,
+        "x2": 4463,
+        "y2": 2663
+      },
+      "text": "let's fix up the statues, and pillars here..ensure the carpets have edges, or cave tiles that are hued to match the destruction carpets in other places",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797797515340,
+      "id": "mxw7f6zd-tx8qd09e09c",
+      "resolution": "Paired the columns around the market crossing, cleared the carpet and placed inward-facing guards opposite the turn into the salt store."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4424,
+        "y": 2660,
+        "x2": 4429,
+        "y2": 2685
+      },
+      "text": "carpet looks bad.",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797797515340,
+      "id": "mxw7ffhd-9qms5wjr4a",
+      "resolution": "Replaced the strip with a centered three-tile runner with corners and fringe. Moved offerings and coffins to both sides."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4407,
+        "y": 2664,
+        "x2": 4421,
+        "y2": 2685
+      },
+      "text": "ensure items, statues, sarcophagus'' etc..are aligned.",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797797515340,
+      "id": "mxw7fukg-tc73khb4exk",
+      "resolution": "Aligned both banks of sarcophagi, tombs, swans and lights around the central memorial. Kept the chapel crossing open."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4321,
+        "y": 2632,
+        "x2": 4390,
+        "y2": 2692
+      },
+      "text": "too empty.",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797797515340,
+      "id": "mxw7gfaq-qu1ps5t6ii",
+      "resolution": "Added a promenade, portrait seating, serving tables, records desk, stair landings and a paved quay passage around the existing banquet hall, paintings and stair."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4366,
+        "y": 2680,
+        "x2": 4391,
+        "y2": 2694
+      },
+      "text": "room too empty",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797799950182,
+      "id": "mxw9s2as-x0gitkv03tm",
+      "resolution": "Added a pilgrims’ hall with paired pews, a lit book between two dolphins and a shallow coral pool. The entrance stays open to the quay."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4410,
+        "y": 2679,
+        "x2": 4421,
+        "y2": 2682
+      },
+      "text": "sarcophages are the wrong way..probably should just be removed?",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797799950182,
+      "id": "mxw9slu1-ir4tys8092q",
+      "resolution": "Removed both crosswise tombs and placed a pair of clay urns on dry stone. The four sarcophagi still face along the memorial aisle."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4429,
+        "y": 2672,
+        "x2": 4457,
+        "y2": 2687
+      },
+      "text": "too empty",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797799950182,
+      "id": "mxw9st1b-io8mzyj1b27",
+      "resolution": "Added a memorial register beside the ossuary and a vigil gallery of seats, candles and urns. The doorway from the well remains clear."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4408,
+        "y": 2632,
+        "x2": 4430,
+        "y2": 2641
+      },
+      "text": "too empty",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797799950182,
+      "id": "mxw9taqc-ii4kujp3rfq",
+      "resolution": "Furnished the galley with nets, shelves, casks and a fish preparation table. Two serving tables leave a centre aisle into the mariners’ mess."
+    },
+    {
+      "target": {
+        "kind": "item",
+        "layer": "decorations",
+        "x": 4404,
+        "y": 2640,
+        "z": -118,
+        "art": 25948,
+        "hue": 0,
+        "name": "mounted sea serpent"
+      },
+      "text": "why is this here?",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797799950182,
+      "id": "mxwbgyb5-6j56z69vh46",
+      "resolution": "Removed the mounted sea serpent. It was a sailor’s trophy, but the mount clipped through the wall over the hammocks. The fishing net and wheel remain."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4383,
+        "y": 2612,
+        "x2": 4396,
+        "y2": 2626
+      },
+      "text": "what is going on here? the stairs make no sense, the chair is the wrong way.. it's near the sphere but what is it.? fix this",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797799950182,
+      "id": "mxwbhuug-xe4nwyow3vr",
+      "resolution": "Removed the throne, its stairs and the audience carpet. The east tide garden has low pools and seats beside a clear path from the agora, keeping the sphere in view."
+    },
+    {
+      "target": {
+        "kind": "area",
+        "x": 4354,
+        "y": 2620,
+        "x2": 4370,
+        "y2": 2634
+      },
+      "text": "same as the other 27 area, what is this? it's near the spehre but makes no sense.",
+      "resolved": true,
+      "complete": false,
+      "updated": 1797799950182,
+      "id": "mxwbi6ll-1y6dlmcbokr",
+      "resolution": "Removed the raised Neptune shrine, trident, steps and scattered offerings. The west tide garden matches the east garden and leaves a straight three-tile path from the council to the stair guards."
+    }
+  ],
+  "deleted": {}
+}

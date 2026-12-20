@@ -104,15 +104,27 @@ namespace Server.Commands
             return district == "all" || Array.IndexOf(Districts, district) >= 0;
         }
 
-        // These deliberately exclude the furnished western and southern rooms.
+        // District bounds limit preview edits. CanPlaceGroup also protects original furnishings.
         internal static bool InDistrict(string district, int x, int y)
         {
+            // Keep the whole sphere court in one preview group across the
+            // old district seam. The west and south additions follow the walls.
+            bool court = x >= 4380 && x <= 4382 && y >= 2597 && y <= 2622;
             switch (district)
             {
-                case "north": return x >= 4318 && x < 4472 && y >= 2519 && y < 2584;
-                case "central": return x >= 4320 && x < 4380 && y >= 2584 && y < 2636;
-                case "east": return x >= 4380 && x < 4472 && y >= 2584 && y < 2636;
-                case "south": return x >= 4380 && x < 4472 && y >= 2636 && y < 2684;
+                case "north":
+                    return (x >= 4318 && x < 4472 && y >= 2519 && y < 2584) ||
+                           (x >= 4312 && x < 4318 && y >= 2520 && y < 2559 && y != 2535) ||
+                           (x >= 4288 && x < 4318 && y >= 2560 && y < 2584);
+                case "central":
+                    return court || (x >= 4280 && x < 4380 && y >= 2584 && y < 2636) ||
+                           (x >= 4245 && x < 4280 && y >= 2601 && y < 2621);
+                case "east": return !court && x >= 4380 && x < 4472 && y >= 2584 && y < 2636;
+                case "south":
+                    return (x >= 4320 && x < 4472 && y >= 2636 && y < 2687) ||
+                           (x >= 4288 && x < 4320 && y >= 2636 && y < 2663) ||
+                           (x >= 4368 && x < 4391 && y >= 2687 && y < 2695) ||
+                           (x >= 4312 && x < 4351 && y >= 2688 && y < 2703);
                 default: return false;
             }
         }

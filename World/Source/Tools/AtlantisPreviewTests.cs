@@ -54,6 +54,102 @@ public static class AtlantisPreviewTests
         return result;
     }
 
+    // Test the actual collision rules at each elevation, including the return
+    // trip. Cardinal steps avoid relying on squeezing diagonally past furniture.
+    private static HashSet<Point2D> WalkCastle()
+    {
+        Map map = Map.Atlantis;
+        Point3D gate = new Point3D(4250, 2610, -127);
+        var player = new Server.Mobiles.PlayerMobile { Player = true, Body = 400, AccessLevel = AccessLevel.Player };
+        var incoming = new Dictionary<Point3D, List<Point3D>>();
+        var queue = new Queue<Point3D>();
+        var directions = new[] { Direction.North, Direction.East, Direction.South, Direction.West };
+        try
+        {
+            player.InitStats(100, 100, 100);
+            player.Hits = 100;
+            player.MoveToWorld(gate, map);
+            incoming.Add(gate, new List<Point3D>());
+            queue.Enqueue(gate);
+            while (queue.Count > 0)
+            {
+                Point3D p = queue.Dequeue();
+                // The movement implementation uses the mobile's Z to choose between surfaces.
+                if (player.Z != p.Z) player.Z = p.Z;
+                foreach (Direction d in directions)
+                {
+                    int x = p.X, y = p.Y, z;
+                    Server.Movement.Movement.Offset(d, ref x, ref y);
+                    bool floor = false;
+                    foreach (StaticTile tile in map.Tiles.GetStaticTiles(x, y))
+                        if (tile.Z == -127 && tile.ID >= 0x519 && tile.ID <= 0x524) { floor = true; break; }
+                    if (!floor || !Server.Movement.Movement.CheckMovement(player, map, p, d, out z) || z > -100)
+                        continue;
+                    Point3D q = new Point3D(x, y, z);
+                    if (!incoming.ContainsKey(q))
+                    {
+                        incoming.Add(q, new List<Point3D>());
+                        queue.Enqueue(q);
+                    }
+                    incoming[q].Add(p);
+                }
+            }
+        }
+        finally { player.Delete(); }
+
+        // A drop off a dais can be legal in only one direction. Require a
+        // way back via the stairs, without demanding that every edge reverse.
+        var back = new HashSet<Point3D> { gate };
+        queue.Enqueue(gate);
+        while (queue.Count > 0)
+            foreach (Point3D p in incoming[queue.Dequeue()])
+                if (back.Add(p)) queue.Enqueue(p);
+
+        var reached = new HashSet<Point2D>();
+        foreach (Point3D p in incoming.Keys)
+        {
+            if (!back.Contains(p)) throw new Exception("No walking return from " + p);
+            reached.Add(new Point2D(p.X, p.Y));
+        }
+        return reached;
+    }
+
+    private static void CheckRoutes(HashSet<Point2D> original, int groupCount)
+    {
+        var reached = WalkCastle();
+        var groups = new HashSet<string>();
+        var lost = new HashSet<Point2D>(original);
+        lost.ExceptWith(reached);
+        foreach (AtlantisPreviewItem item in PreviewItems())
+        {
+            int x = item.X, y = item.Y;
+            var tile = new Point2D(x, y);
+            if (item.ItemData.Impassable || item.ItemData.Surface)
+                lost.Remove(tile);
+            if (reached.Contains(tile) || reached.Contains(new Point2D(x-1, y)) || reached.Contains(new Point2D(x+1, y)) ||
+                reached.Contains(new Point2D(x, y-1)) || reached.Contains(new Point2D(x, y+1)))
+                groups.Add(item.PreviewGroup);
+
+            // The latch side of a chest needs an actual standing tile.
+            switch (item.ItemID)
+            {
+                case 0xE40: case 0xE42: case 0x4FF5: case 0x52E2: case 0x2822: case 0x2823: case 0x280C: case 0xA34:
+                    ++x; break;
+                case 0xE41: case 0xE43: case 0x4FF4: case 0x52E3: case 0x2821: case 0x2824: case 0x9AB: case 0xA30:
+                case 0xA3C: case 0xA3D:
+                    ++y; break;
+                default: continue;
+            }
+            if (!reached.Contains(new Point2D(x, y))) throw new Exception("Blocked chest or dresser front at " + tile);
+        }
+        Check(groups.Count == groupCount, "a player can reach and leave all " + groupCount + " arrangements from the west gate");
+        Check(true, "chest and dresser fronts have a legal approach");
+        // One unused inside corner behind the completed provisioners' shelves.
+        lost.Remove(new Point2D(4312, 2536));
+        foreach (Point2D tile in lost) throw new Exception("Decoration cut off open floor at " + tile);
+        Check(true, "no new open floor pockets isolated, " + reached.Count + " tiles reachable both ways");
+    }
+
     private static void Run()
     {
         Core.Assembly = typeof(Item).Assembly;
@@ -62,6 +158,8 @@ public static class AtlantisPreviewTests
         typeof(World).GetField("m_Items", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, new Dictionary<Serial, Item>());
         typeof(World).GetField("m_Mobiles", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, new Dictionary<Serial, Mobile>());
         Server.Misc.MapDefinitions.Configure();
+        Server.Movement.MovementImpl.Configure();
+        var originalRoutes = WalkCastle();
         object groups = Call("ReadManifest", Path.Combine(WorldPath, "Data/Atlantis/Decorations.json"));
         IList groupList = (IList)groups;
         int groupCount = groupList.Count, total = 0, north = 0, lamps = 0;
@@ -76,6 +174,18 @@ public static class AtlantisPreviewTests
                 if (art == 0x6380 || art == 0x6385) ++lamps;
             }
         }
+        Check((bool)Call("InDistrict", "north", 4312, 2520) && (bool)Call("InDistrict", "north", 4317, 2558) &&
+              !(bool)Call("InDistrict", "north", 4311, 2520) && !(bool)Call("InDistrict", "north", 4312, 2519) &&
+              !(bool)Call("InDistrict", "north", 4312, 2535) && !(bool)Call("InDistrict", "north", 4312, 2559),
+              "north includes the archive and service hall inside their walls");
+        Check((bool)Call("InDistrict", "south", 4320, 2636) && (bool)Call("InDistrict", "south", 4379, 2683) &&
+              !(bool)Call("InDistrict", "south", 4287, 2636) && !(bool)Call("InDistrict", "south", 4320, 2687) &&
+              !(bool)Call("InDistrict", "south", 4379, 2635), "south covers the southwest interior up to the existing district edges");
+        Check((bool)Call("InDistrict", "central", 4382, 2610) && !(bool)Call("InDistrict", "east", 4382, 2610) &&
+              (bool)Call("InDistrict", "east", 4383, 2610), "the sphere court has a single district owner");
+        Check((bool)Call("InDistrict", "south", 4380, 2694) && !(bool)Call("InDistrict", "south", 4380, 2695) &&
+              !(bool)Call("InDistrict", "south", 4391, 2691) && !(bool)Call("InDistrict", "central", 4244, 2610),
+              "the southern hall and western gallery stop at the outer walls");
         Check(groupCount >= 13 && total > 1356, "all " + groupCount + " authored groups load (" + total + " items)");
         object result = Call("ApplyPreview", Map.Atlantis, groups, "all", true);
         Check(Count(result, "Items") == total && Count(result, "Blocked") == 0, "all " + total + " placements fit the real MUL map");
@@ -129,12 +239,14 @@ public static class AtlantisPreviewTests
         Check(Count(result, "Blocked") == 1, "a mobile in the group is protected");
         observer.Delete();
 
+        result = Call("ApplyPreview", Map.Atlantis, groups, "all", false);
+        Check(Count(result, "Items") == total && PreviewItems().Count == total, "preview places every group on Atlantis");
+        CheckRoutes(originalRoutes, groupCount);
+
         Static existingAtlantis = new Static(0x77B5);
         existingAtlantis.MoveToWorld(new Point3D(4280, 2610, -127), Map.Atlantis);
         Static existingSosaria = new Static(0x77B5);
         existingSosaria.MoveToWorld(new Point3D(x, y, -127), Map.Sosaria);
-        result = Call("ApplyPreview", Map.Atlantis, groups, "all", false);
-        Check(Count(result, "Items") == total && PreviewItems().Count == total, "preview places every group on Atlantis");
         foreach (AtlantisPreviewItem item in PreviewItems())
             if (item.Movable || item.Decays || item.Map != Map.Atlantis) throw new Exception("Invalid preview item state");
         Check(true, "preview items are immovable, nondecaying, and on Atlantis");
